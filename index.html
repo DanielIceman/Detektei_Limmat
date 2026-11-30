@@ -206,6 +206,18 @@ dialog.seitenlupe .lupe-tipp { margin: 8px 0 0; font-size: 0.9rem; opacity: 0.75
 .schluessel { position: absolute; left: 62%; top: 92%; width: 2.6rem; height: 1.4rem; margin: -0.7rem 0 0 -1.3rem; border: 0; padding: 0; background: none; cursor: pointer; opacity: 0; pointer-events: none; }
 .scene.dunkel .schluessel { pointer-events: auto; }
 .schluessel svg { width: 100%; height: 100%; filter: drop-shadow(0 0 4px rgba(255,220,140,0.9)); }
+.scene-inner { transform-origin: 0 0; transition: transform 0.7s cubic-bezier(.2,.7,.2,1); will-change: transform; }
+.scene.zoom .spot { opacity: 0; pointer-events: none; }
+.scene.zoom .spot[aria-pressed="true"] { opacity: 1; transform: scale(calc(1 / var(--z, 1.9))); }
+.lupe-karte { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 3; background: rgba(15,24,35,0.93); color: #f1eadb; border-top: 2px solid var(--gold); padding: 14px 16px 12px; box-shadow: 0 -8px 24px rgba(0,0,0,0.35); animation: hoch 0.45s cubic-bezier(.2,.7,.2,1); }
+.lupe-karte h3 { font-family: var(--type); font-weight: 400; font-size: 1.12rem; margin: 0 0 4px; color: #f6efe0; }
+.lupe-karte p { margin: 0; font-size: 0.98rem; line-height: 1.5; color: #e2d9c6; }
+.lupe-karte a { color: #d9bf86; }
+.lk-nav { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-family: var(--label); font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: #d9bf86; }
+.lk-nav span { flex: 1; }
+.lk-nav button { border: 1px solid rgba(217,191,134,0.6); background: none; color: #f1eadb; min-width: 2.4rem; height: 2.2rem; font-size: 1rem; cursor: pointer; }
+.lk-nav button:hover, .lk-nav button:focus-visible { background: rgba(217,191,134,0.18); }
+@keyframes hoch { from { transform: translateY(18px); opacity: 0; } to { transform: none; opacity: 1; } }
 .notiz { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--gold); padding: 16px 18px; margin: 22px 0 6px; min-height: 7.4em; }
 .notiz h3 { font-family: var(--type); font-weight: 400; font-size: 1.1rem; margin: 0 0 6px; }
 .notiz p { margin: 0; }
@@ -367,7 +379,8 @@ dialog.seitenlupe .lupe-tipp { margin: 8px 0 0; font-size: 0.9rem; opacity: 0.75
   .verdacht button { padding: 9px 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .buch3d figure, .pc-inner, #inner, .scene img, .spread img { transition: none; }
+  .buch3d figure, .pc-inner, #inner, .scene img, .spread img, .scene-inner { transition: none; }
+  .lupe-karte { animation: none; }
   .spot, .bell.ding, .flip .leaf.turned, .schublade:not([hidden]), .offen:not([hidden]), .siegel.bricht, .seal .ring, .notizbuch:not([hidden]), .leiste span { animation: none; }
   #night { transition: none; }
 }
@@ -575,11 +588,12 @@ Drgt hrrgtzrt Grtt Exdd</p></div>
             <img src="img/buero.jpg" alt="Illustration: das Büro der Detektei im Winter, mit Schreibtisch, Aktenregal, Mantel am Garderobenständer und Blick durch die Fensterläden über die Limmat zum Grossmünster" width="1100" height="1463">
             <button class="spot" type="button" id="spot0" data-n="0" aria-pressed="false" aria-label="Der Blick" style="left:72.0%;top:31.0%">1</button><button class="spot" type="button" id="spot1" data-n="1" aria-pressed="false" aria-label="Die Fensterläden" style="left:85.5%;top:22.0%">2</button><button class="spot" type="button" id="spot2" data-n="2" aria-pressed="false" aria-label="Der Kaffee" style="left:47.0%;top:56.5%">3</button><button class="spot" type="button" id="spot3" data-n="3" aria-pressed="false" aria-label="Papier und Bleistift" style="left:68.0%;top:60.5%">4</button><button class="spot" type="button" id="spot4" data-n="4" aria-pressed="false" aria-label="Die Schublade" style="left:58.5%;top:67.5%">5</button><button class="spot" type="button" id="spot5" data-n="5" aria-pressed="false" aria-label="Der Mantel" style="left:26.0%;top:40.0%">6</button><button class="spot" type="button" id="spot6" data-n="6" aria-pressed="false" aria-label="Der Schirm" style="left:17.5%;top:58.0%">7</button><button class="spot" type="button" id="spot7" data-n="7" aria-pressed="false" aria-label="Die Akten" style="left:8.0%;top:26.0%">8</button><button class="spot" type="button" id="spot8" data-n="8" aria-pressed="false" aria-label="Der Stuhl" style="left:30.0%;top:80.0%">9</button>
           </div>
+          <div class="lupe-karte" id="lupe-karte" hidden aria-live="polite"><h3 id="lk-titel"></h3><p id="lk-text"></p><div class="lk-nav"><span id="lk-zahl"></span><button type="button" id="lk-zurueck" aria-label="Vorheriger Gegenstand">‹</button><button type="button" id="lk-weiter" aria-label="Nächster Gegenstand">›</button><button type="button" id="lk-zu" aria-label="Schliessen">×</button></div></div>
         </div>
         <div>
           <p class="story">Unten an der Tür hängt ein Messingschild: Detektei Limmat. Dahinter gibt es kein Vorzimmer und keine Sekretärin. Nur einen Schreibtisch, ein Fenster zum Fluss und jemanden, der genau hinschaut. Das bist du.</p>
           <p>Die Fälle kommen mit der Post, mit einem Telegramm oder mit Schritten auf der Treppe. Sie führen an Orte, aus denen niemand so schnell wegkommt. Und sie enden immer hier, am Schreibtisch, wenn draussen St.&nbsp;Peter die Stunde schlägt.</p>
-          <div class="notiz" id="notiz" aria-live="polite"><h3>Sieh dich um.</h3><p>Neun Dinge in diesem Büro haben etwas zu erzählen. Tippe auf die goldenen Punkte im Bild.</p></div>
+          <div class="notiz" id="notiz" aria-live="polite"><h3>Sieh dich um.</h3><p>Neun Dinge in diesem Büro haben etwas zu erzählen. Tippe auf die goldenen Punkte im Bild. Die Detektei sieht dann genauer hin.</p></div>
           <p class="spuren" id="spuren">0 von 9 untersucht</p>
           <div class="werkzeug">
             <button class="btn dark" type="button" id="lampe">Licht löschen und suchen</button>
@@ -1063,11 +1077,45 @@ const nacht = (() => {
   const seen = new Set(speicher.lies("dl-buero", [])), notiz = document.getElementById("notiz"), spuren = document.getElementById("spuren");
   const spots = [...document.querySelectorAll(".spot")];
   function stand() { spots.forEach((b, i) => b.classList.toggle("seen", seen.has(i))); spuren.textContent = seen.size === SP.length ? "Alle 9 untersucht. Nichts übersehen. So arbeitet die Detektei." : `${seen.size} von ${SP.length} untersucht`; }
-  spots.forEach((b, i) => b.addEventListener("click", () => {
-    spots.forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  const scene = document.getElementById("scene"), inner = document.getElementById("scene-inner"), karte = document.getElementById("lupe-karte");
+  const lkT = document.getElementById("lk-titel"), lkP = document.getElementById("lk-text"), lkZ = document.getElementById("lk-zahl");
+  let aktiv = -1;
+  const Z = 1.9;
+  function heran(i) {
+    // Bild so vergroessern und verschieben, dass der Gegenstand oberhalb der Karte in der Mitte steht
+    const W = inner.clientWidth, H = inner.clientHeight, b = spots[i];
+    const px = parseFloat(b.style.left) / 100 * W, py = parseFloat(b.style.top) / 100 * H;
+    const frei = H - karte.offsetHeight - 8;
+    let tx = W / 2 - px * Z, ty = Math.max(frei, H * 0.4) * 0.48 - py * Z;
+    tx = Math.min(0, Math.max(W - W * Z, tx)); ty = Math.min(0, Math.max(H - H * Z, ty));
+    scene.style.setProperty("--z", Z);
+    inner.style.transform = `translate(${tx}px, ${ty}px) scale(${Z})`;
+    scene.classList.add("zoom");
+  }
+  function zeige(i) {
+    aktiv = i;
+    spots.forEach((x, k) => x.setAttribute("aria-pressed", String(k === i)));
+    lkT.textContent = SP[i][0]; lkP.innerHTML = SP[i][1]; lkZ.textContent = `${i + 1} / ${SP.length}`;
+    karte.hidden = false;
     notiz.innerHTML = `<h3>${SP[i][0]}</h3><p>${SP[i][1]}</p>`;
+    heran(i);
     seen.add(i); speicher.schreib("dl-buero", [...seen]); stand();
-  }));
+    const r = scene.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > innerHeight) scene.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  function zu() {
+    aktiv = -1; karte.hidden = true; scene.classList.remove("zoom"); inner.style.transform = "";
+    spots.forEach(x => x.setAttribute("aria-pressed", "false"));
+  }
+  spots.forEach((b, i) => b.addEventListener("click", () => zeige(i)));
+  document.getElementById("lk-weiter").addEventListener("click", () => zeige((aktiv + 1) % SP.length));
+  document.getElementById("lk-zurueck").addEventListener("click", () => zeige((aktiv + SP.length - 1) % SP.length));
+  document.getElementById("lk-zu").addEventListener("click", zu);
+  inner.addEventListener("click", e => { if (aktiv >= 0 && !e.target.closest(".spot")) zu(); });
+  karte.addEventListener("click", e => { if (e.target.closest("a")) zu(); });
+  document.addEventListener("keydown", e => { if (aktiv < 0) return; if (e.key === "Escape") zu(); if (e.key === "ArrowRight") zeige((aktiv + 1) % SP.length); if (e.key === "ArrowLeft") zeige((aktiv + SP.length - 1) % SP.length); });
+  addEventListener("resize", () => { if (aktiv >= 0) heran(aktiv); });
+  new MutationObserver(() => { if (scene.classList.contains("dunkel")) zu(); }).observe(scene, { attributes: true, attributeFilter: ["class"] });
   stand();
   // Der Schluessel zur Schublade liegt im Dunkeln: sechs Buchstaben auf der ganzen Seite
   const lade = document.getElementById("schublade");
