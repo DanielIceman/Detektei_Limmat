@@ -591,13 +591,13 @@ Drgt hrrgtzrt Grtt Exdd</p></div>
         <div>
           <p class="story">Unten an der Tür hängt ein Messingschild: Detektei Limmat. Dahinter gibt es kein Vorzimmer und keine Sekretärin. Nur einen Schreibtisch, ein Fenster zum Fluss und jemanden, der genau hinschaut. Das bist du.</p>
           <p>Die Fälle kommen mit der Post, mit einem Telegramm oder mit Schritten auf der Treppe. Sie führen an Orte, aus denen niemand so schnell wegkommt. Und sie enden immer hier, am Schreibtisch, wenn draussen St.&nbsp;Peter die Stunde schlägt.</p>
-          <div class="notiz" id="notiz" aria-live="polite"><h3>Die Schublade ist abgeschlossen.</h3><p>Den Schlüssel findest du nur im Dunkeln: Lösch das Licht und such die ganze Seite nach sechs Buchstaben ab.</p></div>
+          <div class="notiz" id="notiz" aria-live="polite"><h3>Die nächste Akte ist versiegelt.</h3><p>Das Siegel bricht nur mit einem Kennwort aus sechs Buchstaben. Sie sind überall auf dieser Seite versteckt und nur im Dunkeln zu sehen: Lösch das Licht und such sie mit der Taschenlampe.</p></div>
           <div class="werkzeug">
             <button class="btn dark" type="button" id="lampe">Licht löschen und suchen</button>
           </div>
           <div class="schublade" id="schublade" hidden aria-live="polite">
-            <h3>Die Schublade ist offen.</h3>
-            <p>Sechs Buchstaben, ein Wort: LIMMAT. Der Schlüssel passt. Darin liegt nur ein Zettel, in deiner eigenen Schrift: «Dasselbe Wort bricht auch das Siegel der nächsten Akte.»</p>
+            <h3>Das Kennwort ist gefunden.</h3>
+            <p>Sechs Buchstaben, ein Wort: LIMMAT. Gib es bei der versiegelten Akte ein, und das Siegel bricht.</p>
             <a class="btn primary" href="#band-2">Zur versiegelten Akte</a>
           </div>
           <dl class="steck">
@@ -985,7 +985,7 @@ const nacht = (() => {
       got.add(+c.dataset.i); speicher.schreib("dl-funde", [...got]); fuelle();
       if (ton.ctx) ton.glocke(ton.ctx.currentTime, 0.25, 880);
       if (got.size === 6) {
-        toast("Alle sechs gefunden: LIMMAT. Im Büro springt eine Schublade auf, und das Siegel von Akte 2 gibt nach.");
+        toast("Alle sechs gefunden: LIMMAT. Das ist das Kennwort für die versiegelte Akte 2.");
         document.dispatchEvent(new CustomEvent("schublade"));
         setTimeout(() => { licht(false); document.getElementById("schublade").scrollIntoView({ behavior: ruhig ? "auto" : "smooth", block: "center" }); }, 1400);
       } else toast(`Spur gefunden: ${c.textContent}. Noch ${6 - got.size}.`);
@@ -1074,7 +1074,7 @@ const nacht = (() => {
   // Der Schluessel zur Schublade liegt im Dunkeln: sechs Buchstaben auf der ganzen Seite
   const lade = document.getElementById("schublade");
   document.getElementById("lampe").addEventListener("click", () => nacht.an());
-  document.addEventListener("schublade", () => { lade.hidden = false; speicher.schreib("dl-lade", true); notiz.innerHTML = "<h3>Ein kleiner Messingschlüssel.</h3><p>Er passt. Die Schublade gleitet auf.</p>"; });
+  document.addEventListener("schublade", () => { lade.hidden = false; speicher.schreib("dl-lade", true); notiz.innerHTML = "<h3>Das Kennwort ist komplett.</h3><p>Sechs Buchstaben, ein Wort: LIMMAT.</p>"; });
   if (speicher.lies("dl-lade", false)) lade.hidden = false;
   // Uhr mit Zuercher Zeit
   const zh = document.getElementById("zh"), zm = document.getElementById("zm"), zeit = document.getElementById("zeit");
