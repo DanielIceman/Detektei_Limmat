@@ -586,15 +586,12 @@ Drgt hrrgtzrt Grtt Exdd</p></div>
         <div class="scene" id="scene">
           <div class="scene-inner" id="scene-inner">
             <img src="img/buero.jpg" alt="Illustration: das Büro der Detektei im Winter, mit Schreibtisch, Aktenregal, Mantel am Garderobenständer und Blick durch die Fensterläden über die Limmat zum Grossmünster" width="1100" height="1463">
-            <button class="spot" type="button" id="spot0" data-n="0" aria-pressed="false" aria-label="Der Blick" style="left:72.0%;top:31.0%">1</button><button class="spot" type="button" id="spot1" data-n="1" aria-pressed="false" aria-label="Die Fensterläden" style="left:85.5%;top:22.0%">2</button><button class="spot" type="button" id="spot2" data-n="2" aria-pressed="false" aria-label="Der Kaffee" style="left:47.0%;top:56.5%">3</button><button class="spot" type="button" id="spot3" data-n="3" aria-pressed="false" aria-label="Papier und Bleistift" style="left:68.0%;top:60.5%">4</button><button class="spot" type="button" id="spot4" data-n="4" aria-pressed="false" aria-label="Die Schublade" style="left:58.5%;top:67.5%">5</button><button class="spot" type="button" id="spot5" data-n="5" aria-pressed="false" aria-label="Der Mantel" style="left:26.0%;top:40.0%">6</button><button class="spot" type="button" id="spot6" data-n="6" aria-pressed="false" aria-label="Der Schirm" style="left:17.5%;top:58.0%">7</button><button class="spot" type="button" id="spot7" data-n="7" aria-pressed="false" aria-label="Die Akten" style="left:8.0%;top:26.0%">8</button><button class="spot" type="button" id="spot8" data-n="8" aria-pressed="false" aria-label="Der Stuhl" style="left:30.0%;top:80.0%">9</button>
           </div>
-          <div class="lupe-karte" id="lupe-karte" hidden aria-live="polite"><h3 id="lk-titel"></h3><p id="lk-text"></p><div class="lk-nav"><span id="lk-zahl"></span><button type="button" id="lk-zurueck" aria-label="Vorheriger Gegenstand">‹</button><button type="button" id="lk-weiter" aria-label="Nächster Gegenstand">›</button><button type="button" id="lk-zu" aria-label="Schliessen">×</button></div></div>
         </div>
         <div>
           <p class="story">Unten an der Tür hängt ein Messingschild: Detektei Limmat. Dahinter gibt es kein Vorzimmer und keine Sekretärin. Nur einen Schreibtisch, ein Fenster zum Fluss und jemanden, der genau hinschaut. Das bist du.</p>
           <p>Die Fälle kommen mit der Post, mit einem Telegramm oder mit Schritten auf der Treppe. Sie führen an Orte, aus denen niemand so schnell wegkommt. Und sie enden immer hier, am Schreibtisch, wenn draussen St.&nbsp;Peter die Stunde schlägt.</p>
-          <div class="notiz" id="notiz" aria-live="polite"><h3>Sieh dich um.</h3><p>Neun Dinge in diesem Büro haben etwas zu erzählen. Tippe auf die goldenen Punkte im Bild. Die Detektei sieht dann genauer hin.</p></div>
-          <p class="spuren" id="spuren">0 von 9 untersucht</p>
+          <div class="notiz" id="notiz" aria-live="polite"><h3>Die Schublade ist abgeschlossen.</h3><p>Den Schlüssel findest du nur im Dunkeln: Lösch das Licht und such die ganze Seite nach sechs Buchstaben ab.</p></div>
           <div class="werkzeug">
             <button class="btn dark" type="button" id="lampe">Licht löschen und suchen</button>
           </div>
@@ -1073,50 +1070,7 @@ const nacht = (() => {
 
 /* ---------- Das Büro ---------- */
 (() => {
-  const SP = [["Der Blick", "Grossmünster und Limmat. Von hier siehst du, wer über die Brücke kommt, lange bevor es an der Tür klopft."], ["Die Fensterläden", "Wenn der Föhn kommt, rüttelt er daran. Meistens bringt er Kopfweh. Manchmal einen Fall."], ["Der Kaffee", "Kalt. Wie fast immer, wenn die Miete fällig ist."], ["Papier und Bleistift", "Leer. Jeder Fall beginnt mit einem leeren Blatt und endet mit einer vollen Fallakte."], ["Die Schublade", "Abgeschlossen. Den Schlüssel findest du nur im Dunkeln: Lösch das Licht und such die ganze Seite nach sechs Buchstaben ab."], ["Der Mantel", "Hängt immer bereit. Ein Fall wartet selten auf gutes Wetter."], ["Der Schirm", "In Zürich das wichtigste Werkzeug nach dem Notizbuch."], ["Die Akten", "Ein Ordner pro Fall. Der erste trägt die Aufschrift «Valtrina, Januar 1927». <a href=\"#band-1\">Zum Fall</a>"], ["Der Stuhl", "Hier sitzt, wer genau hinschaut. Im Moment bist das du."]];
-  const seen = new Set(speicher.lies("dl-buero", [])), notiz = document.getElementById("notiz"), spuren = document.getElementById("spuren");
-  const spots = [...document.querySelectorAll(".spot")];
-  function stand() { spots.forEach((b, i) => b.classList.toggle("seen", seen.has(i))); spuren.textContent = seen.size === SP.length ? "Alle 9 untersucht. Nichts übersehen. So arbeitet die Detektei." : `${seen.size} von ${SP.length} untersucht`; }
-  const scene = document.getElementById("scene"), inner = document.getElementById("scene-inner"), karte = document.getElementById("lupe-karte");
-  const lkT = document.getElementById("lk-titel"), lkP = document.getElementById("lk-text"), lkZ = document.getElementById("lk-zahl");
-  let aktiv = -1;
-  const Z = 1.9;
-  function heran(i) {
-    // Bild so vergroessern und verschieben, dass der Gegenstand oberhalb der Karte in der Mitte steht
-    const W = inner.clientWidth, H = inner.clientHeight, b = spots[i];
-    const px = parseFloat(b.style.left) / 100 * W, py = parseFloat(b.style.top) / 100 * H;
-    const frei = H - karte.offsetHeight - 8;
-    let tx = W / 2 - px * Z, ty = Math.max(frei, H * 0.4) * 0.48 - py * Z;
-    tx = Math.min(0, Math.max(W - W * Z, tx)); ty = Math.min(0, Math.max(H - H * Z, ty));
-    scene.style.setProperty("--z", Z);
-    inner.style.transform = `translate(${tx}px, ${ty}px) scale(${Z})`;
-    scene.classList.add("zoom");
-  }
-  function zeige(i) {
-    aktiv = i;
-    spots.forEach((x, k) => x.setAttribute("aria-pressed", String(k === i)));
-    lkT.textContent = SP[i][0]; lkP.innerHTML = SP[i][1]; lkZ.textContent = `${i + 1} / ${SP.length}`;
-    karte.hidden = false;
-    notiz.innerHTML = `<h3>${SP[i][0]}</h3><p>${SP[i][1]}</p>`;
-    heran(i);
-    seen.add(i); speicher.schreib("dl-buero", [...seen]); stand();
-    const r = scene.getBoundingClientRect();
-    if (r.top < 0 || r.bottom > innerHeight) scene.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
-  function zu() {
-    aktiv = -1; karte.hidden = true; scene.classList.remove("zoom"); inner.style.transform = "";
-    spots.forEach(x => x.setAttribute("aria-pressed", "false"));
-  }
-  spots.forEach((b, i) => b.addEventListener("click", () => zeige(i)));
-  document.getElementById("lk-weiter").addEventListener("click", () => zeige((aktiv + 1) % SP.length));
-  document.getElementById("lk-zurueck").addEventListener("click", () => zeige((aktiv + SP.length - 1) % SP.length));
-  document.getElementById("lk-zu").addEventListener("click", zu);
-  inner.addEventListener("click", e => { if (aktiv >= 0 && !e.target.closest(".spot")) zu(); });
-  karte.addEventListener("click", e => { if (e.target.closest("a")) zu(); });
-  document.addEventListener("keydown", e => { if (aktiv < 0) return; if (e.key === "Escape") zu(); if (e.key === "ArrowRight") zeige((aktiv + 1) % SP.length); if (e.key === "ArrowLeft") zeige((aktiv + SP.length - 1) % SP.length); });
-  addEventListener("resize", () => { if (aktiv >= 0) heran(aktiv); });
-  new MutationObserver(() => { if (scene.classList.contains("dunkel")) zu(); }).observe(scene, { attributes: true, attributeFilter: ["class"] });
-  stand();
+  const notiz = document.getElementById("notiz");
   // Der Schluessel zur Schublade liegt im Dunkeln: sechs Buchstaben auf der ganzen Seite
   const lade = document.getElementById("schublade");
   document.getElementById("lampe").addEventListener("click", () => nacht.an());
